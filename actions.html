@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Action Plan Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2em;
+      background-color: #f4f4f9;
+      color: #333;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    label {
+      display: block;
+      margin-top: 1em;
+      font-weight: bold;
+    }
+    textarea, input, select {
+      width: 100%;
+      padding: 0.5em;
+      margin-top: 0.5em;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      margin-top: 2em;
+      padding: 0.75em 1.5em;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    #result {
+      margin-top: 2em;
+      padding: 1em;
+      background-color: #e8f6ff;
+      border-left: 4px solid #3498db;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧭 Create Your Action Plan</h1>
+  <form id="actionPlanForm">
+    <label for="goal">🎯 What is your goal?</label>
+    <input type="text" id="goal" name="goal" placeholder="e.g., Launch my online store" required />
+
+    <label for="importance">💡 Why is this goal important to you?</label>
+    <textarea id="importance" name="importance" rows="3" placeholder="e.g., It will give me financial independence and creative freedom." required></textarea>
+
+    <label for="thoughts">📝 Share any thoughts, ideas, or steps that come to mind:</label>
+    <textarea id="thoughts" name="thoughts" rows="6" placeholder="e.g., I need to choose a platform, design a logo, find suppliers..." required></textarea>
+
+    <button type="submit">Generate Action Plan</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    document.getElementById('actionPlanForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const goal = document.getElementById('goal').value;
+      const importance = document.getElementById('importance').value;
+      const thoughts = document.getElementById('thoughts').value;
+
+      const prompt = `Goal: ${goal}\nImportance: ${importance}\nThoughts: ${thoughts}\n\nPlease generate a prioritized action plan with dependencies.`;
+
+      document.getElementById('result').textContent = "⏳ Generating your action plan...";
+
+      fetch("https://huggingface.co/spaces/TevenLeScion/ActionPlanGenerator/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: [prompt] })
+      })
+      .then(res => res.json())
+      .then(data => {
+        const output = data?.data?.[0] || "⚠️ No response received.";
+        document.getElementById('result').textContent = output;
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById('result').textContent = "❌ Error generating plan. Please try again.";
+      });
+    });
+  </script>
+</body>
+</html>
